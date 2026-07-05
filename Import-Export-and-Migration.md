@@ -1,28 +1,20 @@
 # Import, Export, And Migration
 
-## Import
+## Import, Export, And Migration
 
 Settings can import browser, Pocket, Raindrop, Linkwarden, Arivu JSON, or one URL
-per line.
+per line. Exports include JSON backup, CSV, browser HTML, Markdown, and Obsidian
+ZIP vault output.
 
-Imported bookmarks create processing jobs and preserve source metadata where
-available. Import jobs show fetched, AI-processed, failed, and completed counts.
+Legacy Arivu migrations use the JSON export path documented in
+`domain/migration-guide.md`.
 
-## Export
 
-Arivu exports:
 
-- Full JSON backup.
-- CSV.
-- Browser HTML.
-- Markdown.
-- Obsidian ZIP vault output with bookmark and note folders plus explicit graph
-  links as wikilinks.
+The migration implementation validates a legacy JSON export, then applies the
+validated data into the SQLite database.
 
-CSV export neutralizes spreadsheet formula prefixes. Markdown and Obsidian
-export sanitize generated filenames and link syntax.
-
-## Legacy Arivu Migration
+## Current Command
 
 Dry-run discovery and validation:
 
@@ -42,10 +34,47 @@ go run ./cmd/arivu migrate \
   --key-id migration-2026-06
 ```
 
+The generated manifest documents how legacy fields map to SQLite:
+
+- `column`
+- `join table`
+- `JSON blob`
+- `derived`
+- `dropped with reason`
+
+Unknown legacy fields must fail dry-run validation instead of being silently
+discarded.
+
+## JSON Export Shape
+
+The `--json-export` path is required and may be either:
+
+- A single JSON object keyed by collection name, where each value is an object
+  or array of objects.
+- A directory containing collection-named files such as `users.json`,
+  `bookmarks.json`, or `bookmarks.jsonl`.
+
+The validator samples up to `--sample-limit` documents per collection, rejects
+unknown collections and fields, and rejects missing required fields such as user
+email or bookmark URL. The output manifest includes per-collection sample counts
+under `samples`.
+
+The apply command prints a JSON report with imported row counts, source document
+counts, skipped legacy sessions, warnings, and errors.
+
+## Apply Guarantees
+
+- Requires the old `SECRET_KEY` to decrypt legacy Fernet-encrypted X tokens and runtime settings.
+- Re-encrypts migrated X tokens and secret runtime settings with AES-256-GCM key material derived from the new `SECRET_KEY`; encrypted settings include the supplied `--key-id`.
+- Stores plain runtime settings such as X redirect URI, X enablement, and Resend sender as plain settings.
+- Preserves valid user, bookmark, collection, summary, and X connection IDs.
+- Validates ownership and referential integrity for bookmarks, summaries, collections, collection memberships, and X connections.
+- Sanitizes archived HTML during import.
+- Validates embedding vectors as numeric JSON arrays and stores dimensionality.
+- Normalizes bookmark entities, concepts, collection memberships, and access history into SQLite join tables.
+- Intentionally drops legacy sessions and reports the count, requiring user reauthentication after cutover.
+- Runs inside a transaction; orphaned rows, duplicate IDs, unknown fields, or secret decryption failures roll back the import.
+
 The target database must be empty unless `--allow-existing` is passed. Use
 `--allow-existing` only for controlled fixture merges; production migration
 should start from an empty initialized SQLite database.
-
-The importer preserves valid users, bookmarks, collections, summaries, X
-connections, graph metadata, and access history. Legacy sessions are
-intentionally dropped, so users must sign in again after cutover.

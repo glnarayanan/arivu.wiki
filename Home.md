@@ -1,11 +1,8 @@
 # Arivu Wiki
 
-Arivu is a self-hosted second-brain app for saving web pages, notes, tasks, and
-reminders in one local SQLite-backed workspace.
+AI-native bookmarking, rebuilt as a low-dependency single binary.
 
-It ships as one Go binary with an embedded dependency-free browser UI, SQLite
-persistence, durable background jobs, a companion browser extension, a small
-CLI, and migration tooling for legacy Arivu exports.
+Arivu is a self-hosted bookmarking app with an embedded browser UI, SQLite persistence, durable background jobs, direct provider integrations, a small CLI, and migration tooling for legacy Arivu exports.
 
 ## Start Here
 
@@ -20,8 +17,12 @@ CLI, and migration tooling for legacy Arivu exports.
 - One Go binary for the web app, API, workers, CLI commands, and migration tooling.
 - Embedded dependency-free frontend assets served from the binary.
 - SQLite with WAL, foreign keys, optional FTS5, and a supported LIKE search fallback.
-- Web, CLI, and extension sessions with audience isolation and CSRF protection for web mutations.
-- Server-side safe fetching, backend-owned HTML sanitization, and direct HTTP clients for Gemini, Resend, and X.
-- Second-brain workflow surfaces for Inbox triage, Focus tasks/reminders, Review, standalone notes, explicit links, annotations, cited answers, and Obsidian-ready exports.
+- Opaque web, CLI, and extension sessions with audience isolation and CSRF protection for web mutations.
+- SSRF-safe outbound fetching, backend-owned HTML sanitization, and direct HTTP clients for Gemini, Resend, and X.
+- Browser extension support through extension-scoped API routes.
+- Second-brain workflow surfaces for Inbox triage, Focus tasks/reminders,
+  Review, standalone notes, explicit links, annotations, cited answers, and
+  Obsidian-ready exports.
+
 
 Repository: https://github.com/glnarayanan/arivu

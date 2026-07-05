@@ -1,5 +1,22 @@
 # Using Arivu
 
+Arivu is a self-hosted second-brain app for saving web pages, notes, tasks, and
+reminders in one local SQLite-backed workspace.
+
+## Start Arivu
+
+Run the server:
+
+```bash
+go run ./cmd/arivu serve -addr 127.0.0.1:8080 -db arivu.sqlite3
+```
+
+Open `http://127.0.0.1:8080/auth`, create an account, then start from
+`/dashboard`.
+
+For production, run behind TLS and set `COOKIE_SECURE=true`,
+`SECRET_KEY`, `APP_URL`, `ADMIN_EMAILS`, and `SIGNUPS_ENABLED=false`.
+
 ## Core Workflow
 
 1. Capture a URL from `/dashboard`, the browser extension, the PWA share target,
@@ -12,7 +29,7 @@
 The UI labels item stages as Inbox, Working, Kept, and Archived. The stored API
 values are `inbox`, `processing`, `processed`, and `archived`.
 
-## Capture And Reading
+## Saving And Reading
 
 Dashboard captures a URL with optional quick note and tags. Arivu archives the
 page through the server, sanitizes readable HTML, creates a visible processing
@@ -24,12 +41,6 @@ one thing the item should become. Annotations, linked notes, explicit links,
 tasks, reminders, and related items stay in collapsed workbench groups until
 needed.
 
-## Inbox
-
-Inbox is where captured bookmarks and notes are processed. Use it to decide why
-an item matters, whether it should move to Working, and what the next action is.
-Bulk triage can update many bookmark or note items at once.
-
 ## Notes, Links, Tasks, And Reminders
 
 Use `/notes` for standalone thoughts that do not start from a URL. `/notes/:id`
@@ -40,17 +51,6 @@ Tasks are undated checklist items. Reminders have due times, timezone metadata,
 optional recurrence, and in-app due state. Email reminders are sent only when
 Resend is configured.
 
-## Focus
-
-Focus combines action items and reminders. Views include pending, overdue,
-today, upcoming, and completed.
-
-## Review
-
-Review brings back older, due, high-priority, or still-actionable saved material.
-Cards explain why each item came back and expose complete, snooze, open, task,
-and reminder controls.
-
 ## Search And Assistant
 
 Dashboard search finds saved pages and supports filters for tags, domain,
@@ -59,3 +59,21 @@ source, read status, and saved date. Cited answers use only saved Arivu content.
 The Assistant page creates reviewable drafts for allowlisted actions: item state
 updates, links, reminders, and action items. Drafts do not execute until a user
 queues and runs the proposal.
+
+## Import, Export, And Migration
+
+Settings can import browser, Pocket, Raindrop, Linkwarden, Arivu JSON, or one URL
+per line. Exports include JSON backup, CSV, browser HTML, Markdown, and Obsidian
+ZIP vault output.
+
+Legacy Arivu migrations use the JSON export path documented in
+`domain/migration-guide.md`.
+
+## Useful Admin Notes
+
+Admins are listed in `ADMIN_EMAILS`. Admin users can manage provider settings,
+inspect audit events, and review system status from `/admin`.
+
+Provider integrations are optional. Without Gemini, Arivu still stores
+bookmarks, notes, tags, links, search, review, tasks, reminders, imports, and
+exports using local deterministic processing.

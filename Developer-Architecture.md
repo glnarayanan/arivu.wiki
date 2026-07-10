@@ -73,7 +73,12 @@ The full tables structure is declared in `/internal/database/schema.sql`. It mod
 
 `internal/runtimeconfig` resolves provider settings with this precedence:
 SQLite override, environment variable, then default. Admin API key updates write
-to `settings`; Gemini, Resend, and X read effective values at runtime.
+to `settings`; Gemini, Resend, and X read effective values at runtime. Gemini
+runtime settings include the encrypted API key plus plain `gemini_model` and
+`gemini_base_url` overrides for deployments that need a different generation
+model or proxy-compatible endpoint. The default Gemini base URL is
+`https://generativelanguage.googleapis.com`. Remote Gemini endpoints must use
+HTTPS; plain HTTP is accepted only for localhost development/test endpoints.
 
 ---
 
@@ -168,8 +173,9 @@ Frontend smoke checks stay outside the checked-in dependency tree. Use the
 running Go binary plus a temporary SQLite database, then cover the flows listed
 in `../architecture/frontend-runtime.md`. For second-brain route changes, capture
 desktop and mobile screenshots for `/dashboard`, `/inbox`, `/focus`, `/review`,
-`/assistant`, `/notes`, `/notes/:id`, `/bookmark/:id`, and `/settings`, and
-keep console errors empty.
+`/assistant`, `/notes`, `/notes/:id`, `/bookmark/:id`, `/settings`, and
+`/analytics`, and keep console errors empty. Theme checks should include
+primary buttons, cards, form controls, nav active state, and reader content.
 
 ---
 

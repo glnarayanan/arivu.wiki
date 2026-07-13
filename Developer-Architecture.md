@@ -117,6 +117,12 @@ credential is never silently reused across providers.
 
 ## Durable Background Jobs Engine
 
+RSS polling is a durable `feed.poll` job. Due rows are materialized and their
+cursor is closed before enqueue/update work, which keeps the single-connection
+SQLite configuration safe from nested-query deadlocks. Polls use conditional
+requests, bounded SSRF-safe fetches, capped entry batches, duplicate keys and
+fingerprints, and exponential retry delay after transport failures.
+
 Asynchronous workflows (e.g., crawling bookmarks, querying LLMs, syncing X timelines, and due reminder email notifications) are powered by a SQLite-backed task queue.
 
 - **Queue Schema**: Scheduled items are tracked persistently in the `jobs` table.

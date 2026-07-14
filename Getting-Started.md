@@ -33,9 +33,9 @@ the installed binary unless a version or artifact override is explicit.
 On an existing installation, the same one-line bootstrap refreshes the
 installer and upgrades Arivu without rerunning the setup wizard. Future
 upgrades can use `sudo arivu-installer upgrade`; that command verifies and
-updates both `arivu` and `arivu-installer`, then rolls both back if the service
-does not become healthy. Check installed versions with `arivu --version` and
-`arivu-installer --version`.
+updates `arivu`, `arivu-installer`, and the enabled capture runtime from one
+release, then rolls them back together if activation does not become healthy.
+Check installed versions with `arivu --version` and `arivu-installer --version`.
 
 For local development, use the Go version declared in `go.mod` (currently Go 1.25.12):
 
@@ -74,5 +74,6 @@ docker run --rm \
   arivu:local
 ```
 
-A Compose sample is available at `deploy/compose.yaml`.
+A Compose sample is available at `deploy/compose.yaml`. It covers the core app
+only; the supported complete-capture path is managed by `arivu-installer`.
 

@@ -21,7 +21,7 @@
 |   |-- sanitize/               # Restrictive HTML sanitizer
 |   `-- secrets/                # Secret encryption helpers
 |-- extension/                  # Companion browser extension (vanilla JS)
-`-- deploy/                     # Docker Compose, systemd, and env templates
+`-- deploy/                     # systemd unit, env template, bootstrap script
 ```
 
 ## HTTP Runtime & Web Server
